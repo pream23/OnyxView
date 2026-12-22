@@ -1,308 +1,334 @@
 # OnyxView – Furniture Configuration Application
 
-A full-stack furniture customization web application built with **React (Vite)**, **Node.js**, **Express.js**, and **MySQL** using plain JavaScript throughout.
+A full-stack web application that allows users to browse furniture, customize its dimensions and textures, and save configurations in a MySQL database.
 
-Users can browse a showroom furniture catalog, inspect live finish and scale previews, customize dimensions (Length, Width, Height in mm) and material textures, validate inputs, and persist the latest configuration per furniture item directly in MySQL.
+## Project Overview
 
----
+**OnyxView** is a furniture configuration application developed using React, Node.js, Express.js, and MySQL.
 
-## 1. Project Overview
+Users can select furniture items such as sofas, beds, wardrobes, and study tables, modify their dimensions, choose different textures, and save their customized configurations.
 
-**OnyxView** demonstrates clean, production-style full-stack JavaScript architecture designed for clarity and maintainability:
+The application communicates with a backend REST API to store and retrieve configuration data from the MySQL database.
 
-- **Frontend:** Responsive React showroom interface with catalog cards, interactive configuration editor, live proportional elevation preview, texture swatches, Dashboard overview, and Saved Configurations view.
-- **Backend:** Layered Express REST API separating routes, controllers, database pooling, and centralized error handling.
-- **Database:** Relational MySQL schema enforcing one latest configuration per furniture item via a `UNIQUE` constraint and `INSERT ... ON DUPLICATE KEY UPDATE`.
+## Features
 
-No TypeScript, no `localStorage` persistence, and no mock API responses are used.
+- **Furniture Catalog:** Browse different furniture items, including Sofa, Bed, Wardrobe, and Study Table.
+- **Dimension Customization:** Modify furniture length, width, and height.
+- **Texture Selection:** Choose from available furniture textures.
+- **Furniture Preview:** View the selected furniture and its configuration.
+- **Save Configuration:** Save customized furniture configurations to the database.
+- **Retrieve Configuration:** Load previously saved configurations.
+- **Persistent Storage:** Configuration data remains available after refreshing the application.
+- **Dashboard:** View furniture and configuration information.
 
----
+## Technologies Used
 
-## 2. Technologies Used
+| Technology | Purpose |
+|---|---|
+| React.js | Frontend user interface |
+| JavaScript | Application logic |
+| Vite | Frontend development and build tool |
+| Axios | HTTP communication with backend |
+| CSS | Styling and layout |
+| Node.js | Backend runtime |
+| Express.js | REST API development |
+| MySQL | Database management |
+| mysql2 | MySQL connectivity |
+| Git & GitHub | Version control and source code hosting |
 
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 18 (JSX), Vite 6, CSS3, Axios, React Hooks (`useState`, `useEffect`, `useCallback`, `useMemo`, `useRef`) |
-| Backend | Node.js, Express.js 4, `mysql2/promise`, `dotenv`, `cors` |
-| Database | MySQL 8+ |
-| Language | Plain JavaScript (no TypeScript) |
+## Project Architecture
 
----
+The application follows a client-server architecture.
 
-## 3. Project Folder Structure
+```text
+                 ONYXVIEW
+                    |
+          +---------+---------+
+          |                   |
+     React Frontend       Express Backend
+          |                   |
+       Axios API          REST API Routes
+          |                   |
+          |               Controllers
+          |                   |
+          +--------------> MySQL
+                              |
+                         Configurations
+                         Furniture Data
+```
+
+### Application Flow
+
+1. The user opens the React application.
+2. React requests furniture information from the backend.
+3. Express processes the API request.
+4. The backend retrieves furniture data from MySQL.
+5. The user selects furniture and modifies its dimensions or texture.
+6. Axios sends the updated configuration to the backend.
+7. The backend validates and stores the configuration in MySQL.
+8. Saved configurations can be retrieved when requested.
+
+## Project Structure
 
 ```text
 OnyxView/
+│
 ├── client/
 │   ├── public/
 │   │   └── images/
-│   │       ├── sofa.jpg
-│   │       ├── bed.jpg
-│   │       ├── wardrobe.jpg
-│   │       └── study-table.jpg
+│   │
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Sidebar.jsx
-│   │   │   ├── FurnitureList.jsx
+│   │   │   ├── DashboardOverview.jsx
 │   │   │   ├── FurnitureCard.jsx
 │   │   │   ├── FurnitureEditor.jsx
+│   │   │   ├── FurnitureList.jsx
 │   │   │   ├── FurniturePreview.jsx
-│   │   │   ├── TextureSelector.jsx
-│   │   │   ├── DashboardOverview.jsx
-│   │   │   └── SavedConfigurations.jsx
+│   │   │   ├── SavedConfigurations.jsx
+│   │   │   ├── Sidebar.jsx
+│   │   │   └── TextureSelector.jsx
+│   │   │
 │   │   ├── constants/
 │   │   │   └── textures.js
+│   │   │
 │   │   ├── services/
 │   │   │   └── api.js
+│   │   │
 │   │   ├── App.jsx
 │   │   ├── App.css
 │   │   └── main.jsx
+│   │
 │   ├── index.html
-│   ├── vite.config.js
-│   └── package.json
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── server/
 │   ├── config/
 │   │   └── db.js
+│   │
 │   ├── controllers/
 │   │   └── furnitureController.js
-│   ├── routes/
-│   │   └── furnitureRoutes.js
+│   │
 │   ├── middleware/
 │   │   └── errorHandler.js
-│   ├── .env.example
-│   ├── .gitignore
+│   │
+│   ├── routes/
+│   │   └── furnitureRoutes.js
+│   │
 │   ├── server.js
-│   └── package.json
+│   ├── package.json
+│   └── .env.example
 │
 ├── database/
 │   └── schema.sql
+│
+├── docs/
+│   └── screenshots/
 │
 ├── .gitignore
 └── README.md
 ```
 
----
+## Database Design
 
-## 4. Prerequisites and Installation
+The application uses MySQL with the database name:
+
+`onyxview`
+
+It contains two main tables:
+
+### 1. furniture
+
+Stores the available furniture items and their default dimensions.
+
+| Column | Description |
+|---|---|
+| id | Unique furniture ID |
+| name | Furniture name |
+| length | Furniture length |
+| width | Furniture width |
+| height | Furniture height |
+
+### 2. configurations
+
+Stores customized furniture configurations, including updated dimensions and texture information.
+
+The configurations table is linked to the furniture table through a foreign key.
+
+The database schema is available in:
+
+`database/schema.sql`
+
+## REST API Endpoints
+
+The backend runs on port `5000`.
+
+Base URL:
+
+`http://localhost:5000/api`
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/furniture` | Retrieve all furniture items |
+| GET | `/furniture/:id` | Retrieve a particular furniture item |
+| GET | `/configurations/:furnitureId` | Retrieve saved configuration for furniture |
+| POST | `/configurations` | Save or update a furniture configuration |
+
+## Installation and Setup
+
+Follow these steps to run OnyxView locally.
+
+### Prerequisites
 
 Make sure you have installed:
 
-- **Node.js** (v18 or newer; tested on v24)
-- **npm** (included with Node.js)
-- **MySQL Server** (v8.0+ or v8.4+)
+- Node.js and npm
+- MySQL Server
+- Git
+- Visual Studio Code (recommended)
 
-Install backend and frontend dependencies using Windows PowerShell:
+### Step 1: Clone the Repository
 
-```powershell
-# From the OnyxView root folder
-cd server
-npm install
-
-cd ..\client
-npm install
+```bash
+git clone https://github.com/pream23/OnyxView.git
 ```
 
----
+Navigate to the project directory:
 
-## 5. MySQL Database Creation and Setup
-
-The schema script `database/schema.sql` creates the `onyxview` database, both tables (`furniture` and `configurations`), and seeds the 4 initial furniture records idempotently.
-
-Run it using the MySQL CLI in Windows PowerShell:
-
-```powershell
-# If mysql is on your PATH:
-mysql -u root -p -e "source C:/path/to/OnyxView/database/schema.sql"
-
-# Or using the default MySQL Server 8.4 installation path on Windows:
-& "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p < .\database\schema.sql
+```bash
+cd OnyxView
 ```
 
-In PowerShell 5.1, `<` redirection is not supported directly; use `Get-Content` piped to `mysql.exe` instead:
+### Step 2: Set Up the Database
+
+Open MySQL and execute the database schema file.
+
+Alternatively, from the project root in PowerShell, run:
 
 ```powershell
 Get-Content .\database\schema.sql -Raw | & "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p
 ```
 
-You can also open `database/schema.sql` inside **MySQL Workbench** and execute the entire script.
+Enter your MySQL password when prompted.
 
----
+This creates the `onyxview` database, its tables, and the initial furniture records.
 
-## 6. Configure `server/.env`
+### Step 3: Configure Backend Environment
 
-Copy the example environment file and enter your local MySQL credentials:
+Navigate to the server folder:
 
-```powershell
+```bash
 cd server
-Copy-Item .env.example .env
 ```
 
-Edit `server/.env`:
+Install backend dependencies:
 
-```env
-PORT=5000
-CLIENT_ORIGIN=http://localhost:5173
-
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=YOUR_ACTUAL_MYSQL_PASSWORD
-DB_NAME=onyxview
+```bash
+npm install
 ```
 
-> **Security Note:** `server/.env` is listed in `.gitignore` and must never be committed to version control.
+Create a `.env` file using `.env.example` as a reference.
 
----
+Configure your local MySQL connection details in `.env` according to the variable names in `.env.example`.
 
-## 7. Start the Backend Server
+**Important:** Never upload your actual `.env` file or database credentials to GitHub.
 
-From the `server/` directory:
+### Step 4: Start the Backend
 
-```powershell
-cd server
+From the `server` folder, run:
+
+```bash
 npm start
 ```
 
-Or with automatic reload during development:
+Backend URL:
 
-```powershell
+`http://localhost:5000`
+
+The terminal should show a successful MySQL connection and server startup message.
+
+### Step 5: Start the Frontend
+
+Open a second terminal and navigate to the client folder:
+
+```bash
+cd client
+```
+
+Install frontend dependencies:
+
+```bash
+npm install
+```
+
+Start the Vite development server:
+
+```bash
 npm run dev
 ```
 
-Expected console output:
+Open the local URL displayed in your terminal, usually:
 
-```text
-Connected to MySQL database "onyxview" on localhost:3306
-OnyxView server running at http://localhost:5000
-```
+`http://localhost:5173`
 
----
+The application should now be running.
 
-## 8. Start the Frontend Application
+## Application Screenshots
 
-Open a second PowerShell terminal in the `client/` directory:
+### Dashboard
 
-```powershell
-cd client
-npm run dev
-```
+<img width="1908" height="907" alt="image" src="https://github.com/user-attachments/assets/db433c91-ce18-4a30-aa94-ec77a6289c5f" />
 
-Vite serves the app at **http://localhost:5173** and proxies `/api/*` requests directly to **http://localhost:5000**.
 
-To build for production:
+### Furniture Editor
 
-```powershell
-cd client
-npm run build
-```
+<img width="1916" height="890" alt="image" src="https://github.com/user-attachments/assets/20ac34b5-aa9b-4a0b-9e9a-fc3ba14b9af0" />
 
----
 
-## 9. API Endpoints & Sample Requests
 
-Base URL: `http://localhost:5000/api`
+### Texture Selection
 
-### `GET /api/health`
-Verifies Express API and MySQL database connectivity.
+<img width="1906" height="920" alt="image" src="https://github.com/user-attachments/assets/2358916f-770b-4a5e-a6f1-c422686ffd13" />
 
-### `GET /api/furniture`
-Retrieves all furniture products.
+### Saved Configurations
 
-Sample response (`200 OK`):
+<img width="1911" height="921" alt="image" src="https://github.com/user-attachments/assets/55a04979-7647-43b2-9533-e0e4f95e1a3e" />
 
-```json
-{
-  "success": true,
-  "count": 4,
-  "data": [
-    { "id": 1, "name": "Sofa", "length": 2100, "width": 900, "height": 850 },
-    { "id": 2, "name": "Bed", "length": 2050, "width": 1600, "height": 950 },
-    { "id": 3, "name": "Wardrobe", "length": 1800, "width": 600, "height": 2100 },
-    { "id": 4, "name": "Study Table", "length": 1200, "width": 600, "height": 750 }
-  ]
-}
-```
 
-### `GET /api/furniture/:id`
-Retrieves a specific furniture product. Returns `400` for invalid IDs and `404` if not found.
+## Testing
 
-### `GET /api/configurations`
-Retrieves all saved configurations joined with furniture names (used by the Dashboard and Saved Configurations views).
+The following application workflows have been manually tested:
 
-### `GET /api/configurations/:furnitureId`
-Retrieves the latest saved configuration for a product.
-- Returns `200 OK` with `data: null` if the furniture item exists but has no saved configuration yet.
-- Returns `400 Bad Request` if `furnitureId` is not a positive integer.
-- Returns `404 Not Found` if `furnitureId` does not exist in the `furniture` table.
+- [x] Backend server starts successfully.
+- [x] MySQL database connection works.
+- [x] Furniture records are retrieved from the database.
+- [x] Furniture selection works.
+- [x] Furniture dimensions can be modified.
+- [x] Texture selection works.
+- [x] Configurations can be saved.
+- [x] Saved configurations can be retrieved.
+- [x] Saved configuration data persists after refreshing the browser.
 
-### `POST /api/configurations`
-Saves a new configuration or updates the existing row using `INSERT ... ON DUPLICATE KEY UPDATE`.
+## Future Enhancements
 
-Sample request:
+- Interactive 3D furniture visualization.
+- More furniture categories and texture options.
+- User authentication and individual saved configurations.
+- Export customized furniture specifications.
+- Improved responsive design.
+- Additional customization options.
 
-```powershell
-Invoke-RestMethod -Method Post `
-  -Uri "http://localhost:5000/api/configurations" `
-  -ContentType "application/json" `
-  -Body '{"furnitureId":1,"length":2200,"width":950,"height":880,"texture":"Walnut Wood"}'
-```
+## Learning Outcomes
 
-Validation rules:
-- `furnitureId` must be a positive integer referencing an existing row in `furniture`.
-- `length`, `width`, `height` must be positive whole numbers between `1` and `10000` (mm).
-- `texture` must be one of: `Natural Oak`, `Walnut Wood`, `White Matte`, `Black Matte`, `Grey Fabric`, `Beige Fabric`.
+Through this project, I gained practical experience in:
 
----
+- Developing frontend applications using React.
+- Building REST APIs using Node.js and Express.js.
+- Connecting a React frontend with a backend using Axios.
+- Designing relational databases using MySQL.
+- Implementing CRUD operations and data persistence.
+- Organizing a full-stack project into reusable components and modules.
+- Using Git and GitHub for version control.
 
-## 10. Database Structure
 
-### Table: `furniture`
-
-| Column | Type | Constraints |
-| --- | --- | --- |
-| `id` | `INT` | `PRIMARY KEY AUTO_INCREMENT` |
-| `name` | `VARCHAR(100)` | `NOT NULL` |
-| `length` | `INT` | `NOT NULL` |
-| `width` | `INT` | `NOT NULL` |
-| `height` | `INT` | `NOT NULL` |
-
-### Table: `configurations`
-
-| Column | Type | Constraints |
-| --- | --- | --- |
-| `id` | `INT` | `PRIMARY KEY AUTO_INCREMENT` |
-| `furniture_id` | `INT` | `NOT NULL`, `UNIQUE`, `FOREIGN KEY` → `furniture(id)` |
-| `length` | `INT` | `NOT NULL` |
-| `width` | `INT` | `NOT NULL` |
-| `height` | `INT` | `NOT NULL` |
-| `texture` | `VARCHAR(100)` | `NOT NULL` |
-| `updated_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP` |
-
-Because `furniture_id` has a `UNIQUE` constraint, MySQL guarantees only **one latest saved configuration per product**. Re-saving updates the existing record instead of inserting duplicates.
-
----
-
-## 11. Application Data Flow
-
-1. **Initial Load:** React mounts `App.jsx` and calls `GET /api/furniture` and `GET /api/configurations` via Axios (`client/src/services/api.js`).
-2. **Database Read:** Express routes delegate to `furnitureController.js`, which runs parameterized SQL queries via `mysql2/promise` connection pool (`server/config/db.js`).
-3. **Product Selection:** Clicking a furniture card calls `GET /api/configurations/:furnitureId`. If a saved record exists, its values populate the form; otherwise catalog defaults and `Natural Oak` are loaded.
-4. **Live Preview:** Editing Length, Width, Height, or clicking a texture swatch updates React state and immediately refreshes both the Studio Photo finish preview and the proportional SVG elevation diagram.
-5. **Save Configuration:** Clicking **Save Configuration** validates inputs in React, sends `POST /api/configurations` via Axios, validates again on the server, executes `INSERT ... ON DUPLICATE KEY UPDATE` in MySQL, refreshes the UI state, and displays a success banner.
-6. **Page Refresh:** Reloading the browser re-fetches directly from MySQL via Express, proving genuine database persistence.
-
----
-
-## 12. Features Implemented
-
-- Furniture catalog with studio product imagery for **Sofa**, **Bed**, **Wardrobe**, and **Study Table**
-- Highlighted selected product card with `Saved` / `Default` badges
-- Editable Length, Width, and Height (mm) inputs with client & server validation
-- Six visual texture/skin swatches: **Natural Oak**, **Walnut Wood**, **White Matte**, **Black Matte**, **Grey Fabric**, **Beige Fabric**
-- Dual preview modes: tinted **Studio Photo** preview + live proportional **Elevation** blueprint diagram
-- Persistent save & upsert (`INSERT ... ON DUPLICATE KEY UPDATE`) to MySQL
-- Reset to Default button
-- Working **Dashboard** overview and **Saved Configurations** browser synced from MySQL
-- Loading states, skeletons, and clear success/error/info notifications
-- Responsive layout with mobile navigation drawer
+[OnyxView – GitHub Repository](https://github.com/pream23/OnyxView)
